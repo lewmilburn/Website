@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite",
     "photos": "node scripts/generate-photos.mjs",
-    "sitemap": "node scripts/generate-sitemap.mjs",
-    "build": "node scripts/generate-sitemap.mjs && tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

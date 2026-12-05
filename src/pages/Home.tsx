@@ -32,7 +32,7 @@ export function Home({ onMenuClick }: { onMenuClick: () => void }) {
           ))}
 
           <div className="col-start-1 row-start-2 col-span-3 row-span-4 relative overflow-hidden">
-            <img src={lewis} className="absolute inset-0 h-full w-full object-cover object-top" alt="Lewis" fetchpriority="high" decoding="async" />
+            <img src={lewis} className="absolute inset-0 h-full w-full object-cover object-top" alt="Lewis Milburn, penetration tester" fetchpriority="high" decoding="async" />
           </div>
 
           <div className="z-10 col-start-4 row-start-3 col-span-5 row-span-2 flex min-w-0 flex-col justify-center px-4 md:px-12">

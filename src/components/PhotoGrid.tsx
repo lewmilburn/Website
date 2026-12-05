@@ -17,6 +17,9 @@ export function PhotoGrid({ photos, onSelect }: { photos: Photo[]; onSelect: (in
               src={photo.thumb}
               alt={photo.video ? '' : photo.alt}
               loading="lazy"
+              decoding="async"
+              width={600}
+              height={600}
               className="h-full w-full object-cover transition duration-300 hover:scale-105"
             />
           )}

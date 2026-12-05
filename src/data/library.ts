@@ -16,7 +16,8 @@ export interface Album {
   photos: Photo[];
 }
 
-type Manifest = Partial<Pick<Album, 'title' | 'date' | 'location' | 'description'>>;
+/** `alts` maps a photo's file name (without extension) to its alt text. */
+type Manifest = Partial<Pick<Album, 'title' | 'date' | 'location' | 'description'>> & { alts?: Record<string, string> };
 
 const files = import.meta.glob<string>(['/src/photos/*/*', '!/src/photos/*/manifest.json'], {
   eager: true,
@@ -39,22 +40,26 @@ for (const [path, url] of Object.entries(files)) {
 
 export const albums: Album[] = Object.entries(grouped)
   .map(([id, { full, thumb }]) => {
+    const { alts = {}, ...manifest } = manifests[`/src/photos/${id}/manifest.json`] ?? {};
+    const title = manifest.title ?? titleCase(id);
+    const where = manifest.location ? `, ${manifest.location}` : '';
     const photos = Object.keys(full)
       .sort()
-      .map((name): Photo => {
+      .map((name, i): Photo => {
         const video = VIDEO.test(full[name]);
         return {
           id: `${id}-${name}`,
           thumb: thumb[name] ?? (video ? '' : full[name]),
           src: full[name],
-          alt: titleCase(name),
+          // Add per-photo descriptions to the album's manifest.json under "alts" for better image SEO.
+          alt: alts[name] ?? `${title}${where}: photo ${i + 1}`,
           video,
         };
       });
     return {
       id,
-      title: titleCase(id),
-      ...manifests[`/src/photos/${id}/manifest.json`],
+      title,
+      ...manifest,
       cover: photos.find((p) => p.thumb)?.thumb ?? '',
       photos,
     };

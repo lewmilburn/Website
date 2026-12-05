@@ -1,16 +1,27 @@
 import { Icon } from '../components/Icon';
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import { useLocation, useRoute } from 'preact-iso';
-import { albums } from '../data/library';
+import { albums, type Album } from '../data/library';
 import { TopBar } from '../components/TopBar';
 import { PageHeader } from '../components/PageHeader';
-import { AlbumMap } from '../components/AlbumMap';
 import { AlbumMeta } from '../components/AlbumMeta';
 import { Button } from '../components/Button';
 import { AlbumGrid } from '../components/AlbumGrid';
 import { PhotoCarousel } from '../components/PhotoCarousel';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { Lightbox } from '../components/Lightbox';
+
+type MapComponent = ComponentType<{ albums: Album[] }>;
+
+/** maplibre is large: load it only on the gallery index, client-side, behind a fixed-size placeholder. */
+function LazyMap({ albums }: { albums: Album[] }) {
+  const [Map, setMap] = useState<MapComponent | null>(null);
+  useEffect(() => {
+    import('../components/AlbumMap').then((m) => setMap(() => m.AlbumMap));
+  }, []);
+  return Map ? <Map albums={albums} /> : <div className="h-96 w-full bg-neutral-900" />;
+}
 
 export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
   const { params } = useRoute();
@@ -41,7 +52,7 @@ export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
             </div>
             <AlbumGrid albums={albums} />
             <div className="pt-8">
-              <AlbumMap albums={albums} />
+              <LazyMap albums={albums} />
             </div>
           </>
         )}

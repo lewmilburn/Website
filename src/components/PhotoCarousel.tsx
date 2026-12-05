@@ -46,6 +46,7 @@ export function PhotoCarousel({ albums, count = 5 }: PhotoCarouselProps) {
             key={photo.id}
             src={photo.src}
             alt={i === index ? photo.alt : ''}
+            decoding="async"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
               i === index ? 'opacity-100' : 'opacity-0'
             }`}
