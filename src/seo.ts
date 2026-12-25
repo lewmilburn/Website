@@ -69,7 +69,7 @@ export function routes(): string[] {
 
 export const notFound: Seo = {
   path: '/404',
-  title: `Page not found | ${NAME}`,
+  title: `Page not found - ${NAME}`,
   description: 'This page could not be found.',
   type: 'website',
   noindex: true,
@@ -90,7 +90,7 @@ function albumSeo(album: Album): Seo {
   const cover = firstImage(album);
   return {
     path,
-    title: `${album.title} | Gallery | ${NAME}`,
+    title: `${album.title} - Gallery - ${NAME}`,
     description,
     image: cover ? abs(ogImagePath(album.id)) : undefined,
     imageAlt: cover?.alt,
@@ -127,7 +127,7 @@ export function getSeo(rawPath: string): Seo {
       const description =
         'Lewis Milburn: penetration tester at KPMG, MSc Cyber Security graduate. CV, research and photography.';
       return withCanonical({
-        title: `${NAME} | Penetration Tester at KPMG`,
+        title: `${NAME} - Penetration Tester at KPMG`,
         description,
         type: 'profile',
         image: abs('/og/default.jpg'),
@@ -143,7 +143,7 @@ export function getSeo(rawPath: string): Seo {
       const description =
         'CV of Lewis Milburn: Penetration Tester at KPMG with CSTM certification, an MSc in Cyber Security and a BSc (Hons) in Computer Science from the University of Plymouth.';
       return withCanonical({
-        title: `CV | ${NAME}`,
+        title: `CV - ${NAME}`,
         description,
         type: 'profile',
         image: abs('/og/default.jpg'),
@@ -154,7 +154,7 @@ export function getSeo(rawPath: string): Seo {
       const description =
         'Research by Lewis Milburn on using large language models to support cyber security education, including a HAISA 2026 paper and MSc work at the University of Plymouth.';
       return withCanonical({
-        title: `Research | ${NAME}`,
+        title: `Research - ${NAME}`,
         description,
         type: 'website',
         image: abs('/og/default.jpg'),
@@ -190,7 +190,7 @@ export function getSeo(rawPath: string): Seo {
         author: { '@id': PERSON_ID },
       });
       return withCanonical({
-        title: `Development | ${NAME}`,
+        title: `Development - ${NAME}`,
         description,
         type: 'website',
         image: abs('/og/default.jpg'),
@@ -213,7 +213,7 @@ export function getSeo(rawPath: string): Seo {
         .map((a) => a.title)
         .join(', ')}.`;
       return withCanonical({
-        title: `Gallery | ${NAME}`,
+        title: `Gallery - ${NAME}`,
         description,
         type: 'website',
         image: abs('/og/default.jpg'),
