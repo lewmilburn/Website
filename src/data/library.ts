@@ -14,12 +14,14 @@ export interface Album {
   date?: string;
   location?: string;
   description?: string;
+  /** Small, subtle note shown under the description. Set via the album's manifest.json. */
+  disclaimer?: string;
   cover: string;
   photos: Photo[];
 }
 
 /** `alts` maps a photo's file name (without extension) to its alt text. */
-type Manifest = Partial<Pick<Album, 'title' | 'date' | 'location' | 'description'>> & { alts?: Record<string, string> };
+type Manifest = Partial<Pick<Album, 'title' | 'date' | 'location' | 'description' | 'disclaimer'>> & { alts?: Record<string, string> };
 
 const files = import.meta.glob<string>(['/src/photos/*/*', '!/src/photos/*/manifest.json'], {
   eager: true,

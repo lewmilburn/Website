@@ -37,7 +37,7 @@ export function AlbumCard({
 
 export function AlbumGrid({ albums }: { albums: Album[] }) {
   return (
-    <div className="grid-3 gap-4">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {albums.map((album) => (
         <AlbumCard key={album.id} href={`/gallery/${album.id}`} image={album.cover} alt={album.title} title={album.title}>
           <AlbumMeta album={album} className="text-sm text-neutral-200" />

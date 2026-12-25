@@ -72,7 +72,7 @@ export function Home({ onMenuClick }: { onMenuClick: () => void }) {
         </div>
 
         <h2>Latest photos.</h2>
-        <div className="grid-4 gap-4 pb-8">
+        <div className="grid grid-cols-2 gap-4 pb-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {latest.map((album) => (
             <AlbumCard key={album.id} href={`/gallery/${album.id}`} image={album.cover} alt={album.title} title={album.title}>
               <AlbumMeta album={album} className="text-sm text-neutral-200" />

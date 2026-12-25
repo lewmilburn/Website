@@ -71,7 +71,10 @@ export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
               <AlbumMeta album={album} className="txt-2xl text-neutral-400" />
             </PageHeader>
             {back}
-            {album.description && <p className="txt-2xl pb-8 text-center">{album.description}</p>}
+            {album.description && (
+              <p className={`txt-2xl text-center ${album.disclaimer ? 'pb-2' : 'pb-8'}`}>{album.description}</p>
+            )}
+            {album.disclaimer && <p className="pb-8 text-center text-sm text-neutral-400">{album.disclaimer}</p>}
             <PhotoGrid photos={album.photos} onSelect={setLightbox} />
             {lightbox !== null && (
               <Lightbox

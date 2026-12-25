@@ -1,12 +1,13 @@
 import {
   faArrowLeft, faArrowUpRightFromSquare, faBars, faBookBookmark, faBookOpen, faBriefcase, faCertificate,
   faChevronLeft, faChevronRight, faCirclePlay, faFileLines, faGear, faGraduationCap, faHouse, faIdBadge,
-  faImages, faXmark,
+  faEarthEurope, faImages, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { faGithub, faInstagram, faLinkedin, faOrcid } from '@fortawesome/free-brands-svg-icons';
 
 const icons: Record<string, { icon: [number, number, unknown, unknown, string | string[]] }> = {
   'fa-arrow-left': faArrowLeft,
+  'fa-earth-europe': faEarthEurope,
   'fa-arrow-up-right-from-square': faArrowUpRightFromSquare,
   'fa-bars': faBars,
   'fa-book-bookmark': faBookBookmark,
