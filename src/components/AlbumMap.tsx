@@ -29,14 +29,19 @@ async function findTown(name: string, location: string): Promise<Coords | null> 
   return match ? [match.longitude, match.latitude] : null;
 }
 
-async function findFeature(name: string): Promise<Coords | null> {
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=json&limit=1`);
+async function searchNominatim(query: string): Promise<Coords | null> {
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`);
   const [match] = await res.json();
   return match ? [Number(match.lon), Number(match.lat)] : null;
 }
 
+// Search with the full location first ("World Trade Centre, New York, USA"): the name alone can match somewhere else.
+async function findFeature(name: string, location: string): Promise<Coords | null> {
+  return (await searchNominatim(location)) ?? (name === location ? null : await searchNominatim(name));
+}
+
 async function geocode(location: string): Promise<Coords | null> {
-  const cacheKey = `geo2:${location}`;
+  const cacheKey = `geo3:${location}`;
   try {
     const cached = localStorage.getItem(cacheKey);
     if (cached) return JSON.parse(cached);
@@ -44,7 +49,7 @@ async function geocode(location: string): Promise<Coords | null> {
 
   try {
     const name = location.split(',')[0].trim();
-    const coords = (await findTown(name, location)) ?? (await findFeature(name));
+    const coords = (await findTown(name, location)) ?? (await findFeature(name, location));
     if (coords) {
       try {
         localStorage.setItem(cacheKey, JSON.stringify(coords));
@@ -82,14 +87,65 @@ export function AlbumMap({ albums }: { albums: Album[] }) {
       const placed = found.filter((f): f is { album: Album; coords: Coords } => f.coords !== null);
       if (placed.length === 0) return;
 
+      // Markers that overlap fan out side by side while one of them is hovered, so each can be seen clearly.
+      type Item = { inner: HTMLElement; coords: Coords };
+      const items: Item[] = [];
+      let active: Item[] | null = null;
+      let timer: number | undefined;
+      const GAP = 112;
+      const ROW = 110;
+
+      const collapse = () => {
+        window.clearTimeout(timer);
+        active?.forEach((i) => (i.inner.style.translate = ''));
+        active = null;
+      };
+      const spread = (hovered: Item) => {
+        window.clearTimeout(timer);
+        if (active?.includes(hovered)) return;
+        collapse();
+        const pos = new Map(items.map((i) => [i, map.project(i.coords)]));
+        const origin = pos.get(hovered)!;
+        const near = items.filter((i) => Math.hypot(pos.get(i)!.x - origin.x, pos.get(i)!.y - origin.y) < 64);
+        if (near.length < 2) return;
+        near.sort((a, b) => pos.get(a)!.x - pos.get(b)!.x);
+
+        // Lay out in rows that wrap to fit the map, and keep the whole block inside it.
+        const { clientWidth: W, clientHeight: H } = map.getContainer();
+        const cols = Math.max(1, Math.min(near.length, Math.floor((W - 16) / GAP)));
+        const rows = Math.ceil(near.length / cols);
+        const mean = (axis: 'x' | 'y') => near.reduce((sum, i) => sum + pos.get(i)![axis], 0) / near.length;
+        const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+        const cx = clamp(mean('x'), (cols * GAP) / 2 + 8, W - (cols * GAP) / 2 - 8);
+        const cy = clamp(mean('y'), (rows * ROW) / 2 + 8, H - (rows * ROW) / 2 - 24);
+
+        near.forEach((item, n) => {
+          const row = Math.floor(n / cols);
+          const inRow = Math.min(cols, near.length - row * cols);
+          const x = cx + ((n % cols) - (inRow - 1) / 2) * GAP;
+          const y = cy + (row - (rows - 1) / 2) * ROW;
+          const p = pos.get(item)!;
+          item.inner.style.translate = `${x - p.x}px ${y - p.y}px`;
+        });
+        active = near;
+      };
+      map.on('movestart', collapse);
+
       for (const { album, coords } of placed) {
         const marker = document.createElement('button');
         marker.type = 'button';
         marker.title = album.title;
         marker.ariaLabel = album.title;
         marker.className = 'group block size-14 hover:z-10';
-        marker.innerHTML = `<div class="size-full overflow-hidden border-2 border-white shadow-lg group-hover:scale-125"><img src="${album.cover}" alt="" class="h-full w-full object-cover" /></div><span class="absolute top-full left-1/2 mt-2 hidden group-hover:block -translate-x-1/2 whitespace-nowrap bg-neutral-900 px-2 py-0.5 text-xs text-white">${album.title}</span>`;
+        marker.innerHTML = `<div class="relative size-full" style="transition: translate 0.2s"><div class="size-full overflow-hidden border-2 border-white shadow-lg group-hover:scale-125"><img src="${album.cover}" alt="" class="h-full w-full object-cover" /></div><span class="absolute top-full left-1/2 mt-2 hidden group-hover:block -translate-x-1/2 w-max max-w-28 bg-neutral-900 px-2 py-0.5 text-center text-xs text-white">${album.title}</span></div>`;
         marker.onclick = () => route(`/gallery/${album.id}`);
+
+        const item: Item = { inner: marker.firstElementChild as HTMLElement, coords };
+        items.push(item);
+        marker.onmouseenter = () => spread(item);
+        marker.onmouseleave = () => {
+          timer = window.setTimeout(collapse, 150);
+        };
 
         new maplibregl.Marker({ element: marker }).setLngLat(coords).addTo(map);
       }

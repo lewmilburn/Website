@@ -6,12 +6,17 @@ import { AlbumMeta } from './AlbumMeta';
 interface Slide {
   photo: Photo;
   album: Album;
+  featured?: boolean;
 }
 
 interface PhotoCarouselProps {
   albums: Album[];
   count?: number;
+  /** Slides shown in random order. Falls back to random photos when empty. */
+  featured?: Slide[];
 }
+
+const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
 
 function pickRandom(albums: Album[], count: number): Slide[] {
   return albums
@@ -20,8 +25,8 @@ function pickRandom(albums: Album[], count: number): Slide[] {
     .slice(0, count);
 }
 
-export function PhotoCarousel({ albums, count = 5 }: PhotoCarouselProps) {
-  const [slides] = useState(() => pickRandom(albums, count));
+export function PhotoCarousel({ albums, count = 5, featured = [] }: PhotoCarouselProps) {
+  const [slides] = useState(() => (featured.length ? shuffle(featured).map((s) => ({ ...s, featured: true })) : pickRandom(albums, count)));
   const [index, setIndex] = useState(0);
   const total = slides.length;
 
@@ -36,7 +41,7 @@ export function PhotoCarousel({ albums, count = 5 }: PhotoCarouselProps) {
   if (total === 0) return null;
 
   const mounted = new Set([(index - 1 + total) % total, index, (index + 1) % total]);
-  const { album } = slides[index];
+  const { album, photo: current, featured: isFeatured } = slides[index];
 
   return (
     <section className="relative aspect-video overflow-hidden bg-neutral-900 md:aspect-21/9">
@@ -56,7 +61,8 @@ export function PhotoCarousel({ albums, count = 5 }: PhotoCarouselProps) {
 
       <div className="absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-black/80 to-transparent p-4">
         <a href={`/gallery/${album.id}`} className="block text-white no-underline">
-          <p className="txt-3xl font-heading font-bold">{album.title}</p>
+          <p className="txt-3xl font-heading font-bold">{current.title ?? album.title}</p>
+          {isFeatured && <p className="text-sm text-neutral-200">Featured Picture</p>}
           <AlbumMeta album={album} className="text-sm text-neutral-200" />
         </a>
       </div>

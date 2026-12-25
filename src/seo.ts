@@ -1,6 +1,6 @@
 // Single source of truth for per-route SEO. Used by the build (scripts/prerender.mjs: head tags, sitemap,
 // og images) and by the client (components/Seo.tsx: keeps tags correct while navigating).
-import { albums, type Album } from './data/library';
+import { albums, galleryAlbums, type Album } from './data/library';
 import { socials } from './components/Socials';
 
 export const SITE = 'https://lewismilburn.com';
@@ -64,7 +64,7 @@ const page = (type: string, path: string, name: string, description: string) => 
 });
 
 export function routes(): string[] {
-  return ['/', '/cv', '/research', '/development', '/gallery', ...albums.map((a) => `/gallery/${a.id}`)];
+  return ['/', '/cv', '/research', '/development', '/gallery', ...galleryAlbums.map((a) => `/gallery/${a.id}`)];
 }
 
 export const notFound: Seo = {
@@ -228,7 +228,7 @@ export function getSeo(rawPath: string): Seo {
     }
   }
 
-  const album = path.startsWith('/gallery/') ? albums.find((a) => `/gallery/${a.id}` === path) : undefined;
+  const album = path.startsWith('/gallery/') ? galleryAlbums.find((a) => `/gallery/${a.id}` === path) : undefined;
   if (album) {
     const seo = albumSeo(album);
     return { ...seo, canonical: url(path) };

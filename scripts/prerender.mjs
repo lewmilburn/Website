@@ -30,7 +30,7 @@ try {
   const seoModule = await server.ssrLoadModule('/src/seo.ts');
   const { renderRoute } = await server.ssrLoadModule('/src/prerender.tsx');
   const { getSeo, headHtml, routes, notFound, firstImage, ogImagePath, SITE } = seoModule;
-  const { albums } = await server.ssrLoadModule('/src/data/library.ts');
+  const { galleryAlbums: albums } = await server.ssrLoadModule('/src/data/library.ts');
 
   const template = await readFile(path.join(dist, 'index.html'), 'utf8');
   const stripped = template

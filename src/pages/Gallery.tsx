@@ -2,7 +2,7 @@ import { Icon } from '../components/Icon';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { useLocation, useRoute } from 'preact-iso';
-import { albums, type Album } from '../data/library';
+import { albums, featured, galleryAlbums, type Album } from '../data/library';
 import { TopBar } from '../components/TopBar';
 import { PageHeader } from '../components/PageHeader';
 import { AlbumMeta } from '../components/AlbumMeta';
@@ -28,7 +28,7 @@ export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
   const { params } = useRoute();
   const { route } = useLocation();
   const albumId = params.album;
-  const album = albums.find((a) => a.id === albumId);
+  const album = galleryAlbums.find((a) => a.id === albumId);
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   useEffect(() => setLightbox(null), [albumId]);
@@ -49,9 +49,9 @@ export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
           <>
             <PageHeader title="Gallery" />
             <div className="pb-4">
-              <PhotoCarousel albums={albums} />
+              <PhotoCarousel albums={albums} featured={featured} />
             </div>
-            <AlbumGrid albums={albums} />
+            <AlbumGrid albums={galleryAlbums} />
             <div className="pt-8">
               <LazyMap albums={albums} />
             </div>
