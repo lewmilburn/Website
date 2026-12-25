@@ -11,6 +11,7 @@ import { AlbumGrid } from '../components/AlbumGrid';
 import { PhotoCarousel } from '../components/PhotoCarousel';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { Lightbox } from '../components/Lightbox';
+import { LicenseFooter } from '../components/LicenseFooter';
 
 type MapComponent = ComponentType<{ albums: Album[] }>;
 
@@ -82,6 +83,8 @@ export function Gallery({ onMenuClick }: { onMenuClick: () => void }) {
             )}
           </>
         )}
+
+        <LicenseFooter album={album} />
       </main>
     </>
   );

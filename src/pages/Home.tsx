@@ -1,6 +1,13 @@
 import { Icon } from '../components/Icon';
 import lewis from '../assets/lewis-grad.webp';
 import { SocialCards } from '../components/Socials';
+import { useState } from 'preact/hooks';
+import { albums } from '../data/library';
+import { AlbumCard } from '../components/AlbumGrid';
+import { AlbumMeta } from '../components/AlbumMeta';
+
+const latest = albums.slice(0, 3);
+const stills = albums.flatMap((a) => a.photos.filter((p) => !p.video && p.thumb));
 
 const blocks = [
   'col-start-1 row-start-1 col-span-3 row-span-1 bg-blue-500',
@@ -16,6 +23,7 @@ const blocks = [
 ];
 
 export function Home({ onMenuClick }: { onMenuClick: () => void }) {
+  const [random] = useState(() => stills[Math.floor(Math.random() * stills.length)]);
   return (
     <main>
       <section className="relative h-screen overflow-hidden bg-blue-500">
@@ -61,6 +69,16 @@ export function Home({ onMenuClick }: { onMenuClick: () => void }) {
           <a href="/gallery" className="button no-underline">
             <p className="card-content text-center">Gallery</p>
           </a>
+        </div>
+
+        <h2>Latest photos.</h2>
+        <div className="grid-4 gap-4 pb-8">
+          {latest.map((album) => (
+            <AlbumCard key={album.id} href={`/gallery/${album.id}`} image={album.cover} alt={album.title} title={album.title}>
+              <AlbumMeta album={album} className="text-sm text-neutral-200" />
+            </AlbumCard>
+          ))}
+          {random && <AlbumCard href="/gallery" image={random.thumb} alt="A random photo from the gallery" title="See more" />}
         </div>
 
         <h2>Follow me.</h2>

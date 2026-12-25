@@ -6,6 +6,7 @@ import { socials } from './components/Socials';
 export const SITE = 'https://lewismilburn.com';
 const NAME = 'Lewis Milburn';
 const PERSON_ID = `${SITE}/#person`;
+const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 export interface Seo {
   path: string;
@@ -97,6 +98,7 @@ function albumSeo(album: Album): Seo {
     jsonLd: [
       {
         ...page('ImageGallery', path, album.title, description),
+        license: LICENSE,
         ...(album.date && { dateCreated: album.date }),
         ...(album.location && { contentLocation: { '@type': 'Place', name: album.location } }),
         image: images.map((p) => ({
@@ -106,6 +108,9 @@ function albumSeo(album: Album): Seo {
           name: p.alt,
           creator: { '@id': PERSON_ID },
           creditText: NAME,
+          copyrightNotice: `${NAME}, CC BY-SA 4.0`,
+          license: LICENSE,
+          acquireLicensePage: url(path),
         })),
       },
       breadcrumbs(['Gallery', '/gallery'], [album.title, path]),
